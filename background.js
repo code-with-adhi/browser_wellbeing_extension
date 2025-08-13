@@ -1,7 +1,7 @@
 // =================================================================
 // Configuration & State
 // =================================================================
-const API_URL = "https://browser-wellbeing-server.onrender.com/";
+const API_URL = "https://browser-wellbeing-server.onrender.com";
 
 // A single object to hold all information about the currently active tab.
 // This prevents errors when trying to access details of a closed tab.
@@ -172,32 +172,61 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
  * Sends a single website's time data to the backend API.
  * Returns true on success, false on failure.
  */
+// In background.js
+
+// A helper function to create a delay
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Sends a single website's time data to the backend API.
+ * It will now retry up to 2 times if it fails.
+ */
 async function sendTimeDataToBackend(
   website_url,
   website_title,
   total_time_seconds,
   token
 ) {
-  try {
-    const response = await fetch(`${API_URL}/track`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ website_url, website_title, total_time_seconds }),
-    });
+  const maxRetries = 2; // Try the request a total of 3 times (1 initial + 2 retries)
 
-    if (response.ok) {
-      console.log(`Time data sent successfully for ${website_url}`);
-      return true;
-    } else {
-      console.error("Failed to send time data:", await response.json());
-      return false;
+  for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+    try {
+      const response = await fetch(`${API_URL}/track`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          website_url,
+          website_title,
+          total_time_seconds,
+        }),
+      });
+
+      if (response.ok) {
+        console.log(`Time data sent successfully for ${website_url}`);
+        return true; // Success, exit the function
+      }
+
+      // If the server gave a specific error (but didn't crash), log it and stop.
+      const errorData = await response.json();
+      console.error(
+        `Failed to send time data (Attempt ${attempt}):`,
+        errorData
+      );
+      return false; // Server responded with an error, no point in retrying.
+    } catch (error) {
+      // This catch block handles network errors or the HTML page SyntaxError
+      console.warn(`Attempt ${attempt} failed:`, error.message);
+      if (attempt <= maxRetries) {
+        console.log(`Waiting 5 seconds before retrying...`);
+        await sleep(5000); // Wait for 5 seconds
+      } else {
+        console.error("All retry attempts failed. Could not send data.");
+        return false; // All retries failed
+      }
     }
-  } catch (error) {
-    console.error("Error sending data:", error);
-    return false;
   }
 }
 
