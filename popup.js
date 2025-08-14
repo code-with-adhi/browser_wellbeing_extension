@@ -1,4 +1,4 @@
-// popup.js
+// popup.js - Final Version
 
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("loginForm");
@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const statusContainer = document.getElementById("statusContainer");
   const statusMessage = document.getElementById("statusMessage");
   const logoutButton = document.getElementById("logoutButton");
+  const dashboardBtn = document.getElementById("dashboardBtn"); // <-- NEW: Get the dashboard button
 
   const loginFormContainer = document.getElementById("loginFormContainer");
   const registerFormContainer = document.getElementById(
@@ -27,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
       authContainer.style.display = "block";
       statusContainer.style.display = "none";
       messageDiv.textContent = "";
-
       loginFormContainer.style.display = "block";
       registerFormContainer.style.display = "none";
     }
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
         (response) => {
           if (chrome.runtime.lastError) {
             messageDiv.textContent =
-              "Error: Could not connect to the extension background. Please try again.";
+              "Error: Could not connect to the extension background.";
             return;
           }
           if (response.success) {
@@ -95,15 +95,14 @@ document.addEventListener("DOMContentLoaded", () => {
         (response) => {
           if (chrome.runtime.lastError) {
             messageDiv.textContent =
-              "Error: Could not connect to the extension background. Please try again.";
+              "Error: Could not connect to the extension background.";
             return;
           }
+
           if (response.error) {
             messageDiv.textContent = response.error;
           } else {
-            // This block runs on successful registration
             messageDiv.textContent = "User registered successfully!";
-            // Automatically switch to the login form
             loginFormContainer.style.display = "block";
             registerFormContainer.style.display = "none";
           }
@@ -118,4 +117,13 @@ document.addEventListener("DOMContentLoaded", () => {
       updateUI(false);
     });
   });
+
+  // <-- NEW: Event listener for the dashboard button
+  if (dashboardBtn) {
+    dashboardBtn.addEventListener("click", () => {
+      // Make sure this is your live dashboard URL
+      const dashboardUrl = "https://browser-wellbeing-dashboard.vercel.app";
+      chrome.tabs.create({ url: dashboardUrl });
+    });
+  }
 });

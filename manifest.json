@@ -3,17 +3,25 @@
   "name": "Browser Wellbeing Tracker",
   "description": "Monitors time spent on websites to help with digital wellbeing.",
   "version": "1.0",
+  "author": "Adhithya. A",
+  "homepage_url": "https://github.com/code-with-adhi/browser_wellbeing_server",
+
   "permissions": ["tabs", "storage", "alarms"],
-  "host_permissions": ["http://localhost:3000/*"],
+
+  "host_permissions": ["https://browser-wellbeing-server.onrender.com/*"],
+
   "background": {
     "service_worker": "background.js"
   },
+
   "action": {
     "default_title": "Browser Wellbeing Tracker",
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "images/icon16.png",
-      "48": "images/icon48.png"
-    }
+    "default_popup": "popup.html"
+  },
+
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
   }
 }
