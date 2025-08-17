@@ -75,6 +75,6 @@ If you prefer to install the extension manually for development:
 
 ## 👤 Author
 
-- **Your Name**
-- **GitHub:** `(Link to your GitHub profile)`
-- **Email:** `your.email@example.com`
+- **Adhithya. A**
+- **GitHub:** `github.com/code-with-adhi`
+- **Email:** `adhithya688@gmail.com`
